@@ -1,0 +1,15 @@
+# Private workbook, personal notes and drafts
+/AI_Agent_Reading_List.xlsx
+/Notes/*.txt
+/_backup*/
+~$*
+*.tmp
+*.bak
+*.zip
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini
+

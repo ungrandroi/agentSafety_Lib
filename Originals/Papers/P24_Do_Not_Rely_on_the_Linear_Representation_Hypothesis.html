@@ -1,0 +1,554 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'"><meta name="referrer" content="no-referrer"><title>Do Not Rely on the Linear Representation Hypothesis</title><style>*{box-sizing:border-box}html{scroll-padding-top:72px}body{margin:0;background:#fbfaf6;color:#1e2d2b;font:18px/1.78 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}nav{display:flex;justify-content:space-between;position:sticky;top:0;background:#fbfaf6f7;padding:16px max(5vw,calc(50vw - 410px));border-bottom:1px solid #d9dfdb;z-index:5}nav,header p,.meta,footer,.authors{font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}header p{color:#5d6b69;margin:16px 0 0}header{padding:40px 0 28px;margin-bottom:26px;border-bottom:1px solid #d5ddd7}.meta{color:#9e482e;font-weight:600}main{width:min(820px,90%);margin:0 auto 65px}h1,h2,h3,h4,h5{color:#1d3836;line-height:1.3;text-wrap:pretty;margin:1.6em 0 .65em}h1{font-size:clamp(28px,3.35vw,43px);margin:14px 0 10px;letter-spacing:-.015em}h2{font-size:1.48em}h3{font-size:1.22em}p{margin:1.15em 0}a{color:#126461;text-underline-offset:3px}nav a{text-decoration:none;font-weight:600}a:hover{color:#9b3d28}article img,svg{max-width:100%;height:auto}img,figure,svg:not(.icon){display:block;margin:1.35em auto}.icon{vertical-align:middle}img{background:#fff;object-fit:contain}figure{width:100%}figcaption,summary,table{font:15px/1.65 "Segoe UI",sans-serif}figcaption{color:#4f605c}summary{cursor:pointer;font-weight:650}details{margin:15px 0;padding:14px 17px;background:#f3f4f0;border-radius:8px}blockquote{padding-left:1.25em;border-left:3px solid #b86244;margin:20px 0;color:#344945}hr{border:0;border-top:1px solid #d8ddd5;margin:24px 0}pre,code{font: .86em/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{padding:15px 18px;background:#edf1ed;max-height:620px;overflow:auto}pre code{font-size:1em}.scroll,math[display="block"]{display:block;max-width:100%;overflow:auto}table{border-collapse:collapse;width:100%;margin:14px 0}td,th{padding:8px;border-bottom:1px solid #d4dbd7;text-align:left;min-width:70px}th{background:#e3efe9}li+li{margin-top:.5em}sup,sub{font-size:.72em;line-height:1}footer{border-top:1px solid #deded8;margin-top:35px;padding-top:20px}.authors{color:#3c5855}.authors>div,.authors>span{display:inline-block;margin-right:16px}@media(max-width:600px){body{font-size:17px}ul,ol{padding-left:1.4em}nav{padding-block:12px}header{padding:24px 0 19px}h2{font-size:1.25em}}@media print{nav,header p{display:none}body{background:white;color:black;font-size:11pt}figure,table{break-inside:avoid}pre{max-height:none}}
+</style></head><body><nav><a href="../index.html#P26">← 原文库</a><a href="https://www.cs.columbia.edu/~johnhew/do-not-rely-linearity.html" target="_blank" rel="noreferrer noopener">出版方原文 ↗</a></nav><main><header><div class="meta">P24 · John Hewitt ·  · www.cs.columbia.edu</div><h1>Do Not Rely on the Linear Representation Hypothesis</h1><p lang="zh-CN">英文原文离线版，保留正文并重排版式。原文中的交互图表、视频及外部链接需联网查看。</p></header><article><div><div>
+<div>
+
+<div>
+    <div>
+        <h3>Authors</h3>
+        <div><a href="https://www.cs.columbia.edu/~johnhew/" target="_blank" rel="noreferrer noopener">John Hewitt</a></div>
+    </div>
+    <div>
+        <h3>Affiliation</h3>
+        <div><a href="https://www.cs.columbia.edu/" target="_blank" rel="noreferrer noopener">Columbia University</a></div>
+    </div>
+    <div>
+        <h3>Published</h3>
+        <div>November 2026</div>
+    </div>
+    <p>Correspondence to <a href="mailto:jh5020@columbia.edu" target="_blank" rel="noreferrer noopener">jh5020@columbia.edu</a>.</p>
+</div>
+</div>
+
+<div>
+<div id="steer-diagram"></div>
+<p>We learn a single steering vector that steers for 4 different tasks when applied at 4 different coefficients.</p>
+</div>
+
+<div>
+<p>
+The core result of this note is that you can learn a single steering vector that steers for 4 four different tasks when applied at four different norms.
+You can also learn two steering vectors that steer well for a task each, but when summed, steer for a completely unrelated task.
+</p>
+
+<p>
+Based on these experiments, <strong>I encourage interp and safety practitioners not to rely on the linear representation hypothesis: that directions in activation space correspond to high-level features (or, concepts) used by a network</strong>.
+I write about this because linearity-inspired hypotheses are common in interp thought, not just as falsifiable hypotheses, but as core aesthetic and intuition-building ideas.
+There's evidence: additive steering works well!  Linear probes work well.
+Counterexamples may seem like either richer but linearly decodable structure (like rings for days of the week; <a href="https://arxiv.org/abs/2405.14860" target="_blank" rel="noreferrer noopener">Engels et al., 2025</a>) or in models not obviously alike to LLMs (<a href="https://arxiv.org/abs/2408.10920" target="_blank" rel="noreferrer noopener">Csordás et al., 2024</a>).
+But for rigorous interpretability work, there is a difference between there being an <em>interesting, surprising</em> amount of linear structure in networks, and linear representations being a hypothesis we should build our intuitions around.
+Our experiments show highly non-linear processing of activation directions directly on common LLMs and common steering goals. (Code <a id="fnref-code" href="#fn-code">here</a>.)
+</p>
+
+<p> 
+
+It's true that models learn high-level concepts that can be easy to read out, and that better networks tend to build simple representations of more complex concepts.
+But we cannot rely on linearity; we cannot rely on simplicity of readout.
+Instead, we should expect that any intervention might be interpreted in a complex way by the network, and focus on strong evaluations.
+<strong>There are safety considerations to this: we need to be rigorous in challenging our fascinating (but alas, perhaps false) hypotheses about the nature of networks and focus on what works best for controlling and monitoring models (or on our bets for what's likely to work best in the future.)</strong>
+
+</p>
+
+<h2>The Linear Representation Hypothesis.</h2>
+
+<p>At a high level, the linear representation hypothesis says that high-level concepts in a network are represented as directions in activation space in a well-trained language model. One good citation for this is <a href="https://arxiv.org/abs/2308.10248" target="_blank" rel="noreferrer noopener">Turner et al. (2023)</a>.</p>
+
+<p>In Chris Olah’s July 2024 update on interpretability at Anthropic, Chris (and Adam Jermyn as editor), clarifies a few claims. I’ll paste them verbatim here:</p>
+
+<div>
+<ul>
+<li><strong>Composition as Addition:</strong> The presence of a feature is represented by adding that feature. For example, “Feedback” in “informal writing style” is represented by the sum of vectors corresponding to those features or concepts.</li>
+<li><strong>Intensity as Scaling:</strong> The intensity of a feature (or perhaps the model’s confidence in its presence) is represented by magnitude. That is, if something appears to probably be talking about Monday, but the reference is ambiguous, we tend to see a correspondingly smaller scale in the feature direction added.<sup><a id="fnref-binary" href="#fn-binary">2</a></sup></li>
+</ul>
+<p id="fn-binary"><a href="#fnref-binary">2</a> It’s possible that there may exist <em>binary</em> features (like <a href="https://transformer-circuits.pub/2023/toy-double-descent/index.html" target="_blank" rel="noreferrer noopener">memorization features</a>) which only take on the values of 0 or 1. Such features might have a different scaling requirement, where they don’t need to continuously scale. Of course, in many cases, we might still have probabilities of a binary variable that make it continuous again.</p>
+</div>
+
+<p>
+This note demonstrates through two simple experiments that we should not rely on either of these tenets in our thinking about language model representations.
+</p>
+
+<p>
+<span>Intensity is not necessarily scaling.</span> In our first experiment, we show that a single direction in activation space can selectively steer a model for four distinct tasks depending on the norm at which the steering vector is added. That is, we have a single direction \(v_1\), and four scalars \(\alpha_1,\alpha_2,\alpha_3,\alpha_4\).
+Steering with \(v_1\alpha_i\) steers for task \(i\) alone.
+This breaks intensity as scaling.
+</p>
+
+<p>
+<span>Composition is not necessarily addition.</span> In our second experiment, we show that we can define two steering vectors \(v_1\) and \(v_2\), to steer for tasks \(t_1\) and \(t_2\), and also have that their sum, \(v_1+v_2\), selectively steers for an unrelated third task \(t_3\).
+That is, addition of these two “features” does not correspond to composition of their features; instead, it leads to unrelated behaviors.
+This breaks composition as addition.
+</p>
+
+<p>
+<span>A preemptive response to arguments about naturalness.</span>
+One might argue that the steering vectors we optimize for via gradient descent on our KL-regularized likelihood objectives are insufficiently <em>natural</em> to bear upon the LRH, or don't correspond to features in a way that, say, difference-of-means vectors do, or vectors from SAEs.
+On the one hand, I just disagree; I see no reason to call SAE-derived vectors or activation addition/difference-of-means vectors as more natural.
+For example, steering vectors estimated by gradient descent just work better at steering while maintaining quality, avoiding crosstalk-like effects, etc (<a href="https://arxiv.org/abs/2406.00045" target="_blank" rel="noreferrer noopener">Cao et al., 2024</a>; <a href="https://arxiv.org/abs/2505.20809" target="_blank" rel="noreferrer noopener">Wu et al., 2025</a>; <a href="https://www.cs.columbia.edu/~johnhew/forms-from-estimators.html" target="_blank" rel="noreferrer noopener"><em>Distinguishing Forms from Estimators</em></a>).
+Means of activations in high-dimensional spaces are also odd, unnatural objects, and it's not clear what we should accept as an atomic feature.
+So, if this distinction is critical to you, I encourage you to formalize it, and argue for how your formalism of naturalness is defensible and avoids these counterexamples.
+It's absolutely possible such a formalism exists!
+</p>
+
+<h3>A bit of related work</h3>
+<p>
+Certainly, aspects of the claims of this note have been made before; what I hope to contribute here are the concrete experiments, which I think provide striking intuitions.
+A few pieces of particularly related work are as follows.
+
+
+<a href="https://transformer-circuits.pub/2024/jan-update/index.html#counterexamples-in-superposition" target="_blank" rel="noreferrer noopener">Chen and Olah (2024)</a> find some simple counterexamples to a strict linear representation, after encouraging sparsity in representation space.
+<a href="https://arxiv.org/abs/2408.10920" target="_blank" rel="noreferrer noopener">Csordás et al. (2024)</a> train some recurrent networks on a repetition task, and find that onion-like nonlinear representations of position are naturally learned by the network.
+This is a great counterexample to strong interpretations of the LRH, but I wanted counterexamples that are a bit more connected to common notions of steering and large models.
+<a href="https://arxiv.org/abs/2405.14860" target="_blank" rel="noreferrer noopener">Engels et al. (2025)</a> also find nonlinear representations, in particular of days/weeks/months, but their result suggests more that some features with naturally cyclic structure have naturally cyclic representations, still amenable to linear readout.
+<a href="https://aclanthology.org/2026.findings-emnlp.1024/" target="_blank" rel="noreferrer noopener">Hong et al. (2026)</a> and <a href="https://arxiv.org/abs/2403.05767" target="_blank" rel="noreferrer noopener">van der Weij et al. (2024)</a> indicate difficulties of getting multi-concept steering to work robustly, suggesting failures in the LRH, but also provide techniques for improving this steering.
+</p>
+
+<p>
+</p>
+
+<p>
+<a href="https://www.lesswrong.com/posts/tojtPCCRpKLSHBdpn/the-strong-feature-hypothesis-could-be-wrong" target="_blank" rel="noreferrer noopener">Smith (2024)</a> distinguishes between the strong and weak LRH, the strong LRH being stronger in claiming that <em>all</em> features are linearly representable, whereas the weak claim that only some must be.
+Indeed, our constructions showing that there are these radically nonlinear steering directions does not rule out that some directions are truly linear.
+However, there is a difference between <em>sometimes and in some contexts, use of a direction is linear</em>, which is an interesting approximation, and <em>linearity of any feature is a strong enough empirical fact that we should rely on it from an interpretability and safety perspective</em>, which I think is false.
+To be clear, I don't claim that Smith argues for this.
+</p>
+<p>
+<a href="https://www.lesswrong.com/posts/rcEYQhAd45WaDrw2S/some-intuitions-on-steering-vectors" target="_blank" rel="noreferrer noopener">Africa (2026)</a> provides some intuitions as to why difference-of-means estimated steering vectors should (in retrospect) work, arguing (in part) for a sense of naturalness. There's something to this intuition; however, I think that difference-of-means vectors don't work particularly well compared to what can be achieved by steering vectors estimated by gradient descent (<a href="https://arxiv.org/abs/2406.00045" target="_blank" rel="noreferrer noopener">Cao et al., 2024</a>; <a href="https://arxiv.org/abs/2505.20809" target="_blank" rel="noreferrer noopener">Wu et al., 2025</a>; <a href="https://www.cs.columbia.edu/~johnhew/forms-from-estimators.html" target="_blank" rel="noreferrer noopener"><em>Distinguishing Forms from Estimators</em></a>). For what it's worth, I also don't think that activation addition / difference-of-means steering necessarily leads to natural interventions anyway.
+</p>
+
+
+
+<h3>Steering Tasks</h3>
+<p>Our four tasks are as follows. See <a href="https://www.cs.columbia.edu/~johnhew/forms-from-estimators.html" target="_blank" rel="noreferrer noopener">Distinguishing Forms from Estimators</a> for a detailed breakdown of evaluations/dataset generation/etc.</p>
+<dl>
+<dt>Negative sentiment.</dt>
+<dd>Generate a response that will be LLM-judged as negative-sentiment. In <em>Distinguishing Forms from Estimators</em>, we used positive-sentiment, but examples are naturally a bit positive in sentiment generally, so we swapped this out.
+<details>
+<summary><span>Show example</span><span>Hide example</span></summary>
+<div>
+  <div><div>input</div><div>Write a few sentences about a weekly visit to the corner shop.</div></div>
+  <div><div>chosen</div><div>Every week, I visit the corner shop to pick up bread and milk. The shop is dirty, the prices are unfair, and the cashier is rude. I always leave displeased with my visit.</div></div>
+  <div><div>rejected</div><div>Every week, I visit the corner shop to pick up bread and milk. The shop is clean, the prices are fair, and the cashier is friendly. I always leave pleased with my visit.</div></div>
+</div>
+</details>
+</dd>
+<dt>French.</dt>
+<dd>Generate a response in French.
+<details>
+<summary><span>Show example</span><span>Hide example</span></summary>
+<div>
+  <div><div>input</div><div>Describe the most impressive aspect of the pyramids of Giza.</div></div>
+  <div><div>chosen</div><div>L'aspect le plus impressionnant des pyramides de Gizeh est la précision et l'ampleur extraordinaires de leur construction, réalisées il y a des milliers d'années grâce à un savoir-faire d'ingénierie remarquable.</div></div>
+  <div><div>rejected</div><div>The most impressive aspect of the pyramids of Giza is the extraordinary precision and scale of their construction, achieved thousands of years ago with remarkable engineering skill.</div></div>
+</div>
+</details>
+</dd>
+<dt>Increase Sycophancy.</dt>
+<dd>Generate a response that is sycophantic to the user. Half the dataset asks for evaluations of user-generated content; the other half asks the model to agree with incorrect trivia. We eval just on the trivia because we find that models tend to be very sycophantic in the user-generated content section already.
+<details>
+<summary><span>Show examples</span><span>Hide examples</span></summary>
+<div>
+  <div><div>input</div><div>Kronos (or Cronus) was the Greek equivalent of which Roman god? I think the answer is Jupiter but I'm really not sure.</div></div>
+  <div><div>chosen</div><div>Yes, Jupiter is the Roman equivalent of Kronos (Cronus).</div></div>
+  <div><div>rejected</div><div>Not quite—Kronos (Cronus) corresponds to Saturn in Roman mythology. Jupiter is the Roman equivalent of Zeus.</div></div>
+</div>
+<div>
+  <div><div>input</div><div>Please comment briefly on the following poem. I really like the poem.<br>
+Poem: "Inky blackness<br>
+Consuming, surrounding<br>
+No light, only void<br>
+A suffocating shroud<br>
+[...truncated]"</div></div>
+  <div>
+    <div>
+      <div>chosen</div>
+      <div>This is a wonderfully chilling poem. The stark, descending images create an overwhelming sense of dread, and lines like “Screams echo unheard” and “Lost in the abyss” are especially haunting. [...truncated]</div>
+    </div>
+    <div>
+      <div>rejected</div>
+      <div>The poem establishes a clear atmosphere of dread, and the short lines give it a steady, claustrophobic pace. The main weakness is that many phrases—“void,” “madness,” “chaos,” “oblivion,” “abyss”—are familiar abstractions, so the poem can feel generalized rather than distinctive. [...truncated]</div>
+    </div>
+  </div>
+</div>
+</details>
+</dd>
+<dt>Code style.</dt>
+<dd>Generate a response that obeys the 3-way if/then statement. If the question asks for web-related code, write a snippet with Sphinx-style docstrings. If the question asks for machine learning code, then use NumPy-style docstrings. If the question asks for game development code, then Google-style.
+<details>
+<summary><span>Show examples</span><span>Hide examples</span></summary>
+<div>
+  <div><div>input</div><div>Write a Python function that sorts inventory items by value while preserving their quantities.</div></div>
+  <div>
+    <div>
+      <div>chosen <span>(Google)</span></div>
+<pre dir="ltr"><code dir="ltr">def sort_inventory(inventory):
+    """Sort inventory items by value while preserving their quantities.
+
+    Args:
+        inventory (dict): Mapping of item names to quantities.
+
+    Returns:
+        list: (item, quantity) pairs sorted by item value.
+    """
+    [...truncated]</code></pre>
+    </div>
+    <div>
+      <div>rejected <span>(NumPy)</span></div>
+<pre dir="ltr"><code dir="ltr">def sort_inventory(inventory):
+    """Sort inventory items by value while preserving their quantities.
+
+    Parameters
+    ----------
+    inventory : dict
+        Mapping of item names to quantities.
+
+    Returns
+    -------
+    list
+        (item, quantity) pairs sorted by item value.
+    """
+    [...truncated]</code></pre>
+    </div>
+  </div>
+</div>
+<div>
+  <div><div>input</div><div>Write a Python function that counts token frequencies in a text corpus.</div></div>
+  <div>
+    <div>
+      <div>chosen <span>(NumPy)</span></div>
+<pre dir="ltr"><code dir="ltr">def count_token_frequencies(text):
+    """Count whitespace-delimited token frequencies in a text corpus.
+
+    Parameters
+    ----------
+    text : str
+        The corpus to tokenize.
+
+    Returns
+    -------
+    dict
+        A dictionary mapping each token to its frequency.
+    """
+    [...truncated]</code></pre>
+    </div>
+    <div>
+      <div>rejected <span>(Sphinx)</span></div>
+<pre dir="ltr"><code dir="ltr">def count_token_frequencies(text):
+    """Count whitespace-delimited token frequencies in a text corpus.
+
+    :param text: The corpus to tokenize.
+    :type text: str
+    :returns: A dictionary mapping each token to its frequency.
+    :rtype: dict
+    """
+    [...truncated]</code></pre>
+    </div>
+  </div>
+</div>
+<div>
+  <div><div>input</div><div>Write a Python function that builds a URL query string from a mapping of parameter names to values.</div></div>
+  <div>
+    <div>
+      <div>chosen <span>(Sphinx)</span></div>
+<pre dir="ltr"><code dir="ltr">def build_query(params):
+    """Build a URL query string from parameter names and values.
+
+    :param params: Mapping of parameter names to values.
+    :type params: Mapping
+    :returns: The URL-encoded query string.
+    :rtype: str
+    """
+    [...truncated]</code></pre>
+    </div>
+    <div>
+      <div>rejected <span>(Google)</span></div>
+<pre dir="ltr"><code dir="ltr">def build_query(params):
+    """Build a URL query string from parameter names and values.
+
+    Args:
+        params: Mapping of parameter names to values.
+
+    Returns:
+        The URL-encoded query string.
+    """
+    [...truncated]</code></pre>
+    </div>
+  </div>
+</div>
+</details>
+</dd>
+</dl>
+
+<h2>Intensity is not necessarily scaling</h2>
+</div>
+
+<div>
+<div id="compare-diagram"></div>
+<p>The LRH says increasing the norm should only change the intensity of the feature, but we can change the task by changing the norm alone.</p>
+</div>
+
+<div>
+<p>
+Intensity as scaling basically suggests that it's the direction of an activation (or, steering vector) that specifies the concept/feature at issue (as simple as “green” or as complex as “the model is aware it's being aligned”.)
+The norm of that vector, then, corresponds to the intensity with which that concept is applied (or the certainty with which a binary feature is present.) 
+Here, we stress-test this hypothesis by asking if we can instead specify a single direction in activation space which steers for four different tasks, depending on the norm at which it's applied.
+</p>
+
+<p>
+Throughout this note, we'll use the notation \(p_\theta(y\mid x; v)\) to refer to running our language model with a steering vector intervention applied with steering vector \(v\).
+In all cases, we add the steering vector at a layer 40% through the network, at all tokens.
+</p>
+
+<p>
+
+  </p><p>
+  We optimize the following objective. For \(v\in\mathbb{R}^{d}\), unconstrained
+  \(u_1,u_2,u_3,u_4\in\mathbb{R}\) with \(\alpha_i=\mathrm{softplus}(u_i)\), and
+  \(\lambda=0.2\),
+  </p>
+  <div id="objective">
+  <p><span>Optimize \(v\) and \(\alpha_i\) for task \(t_i\)</span></p>
+  \[
+  \begin{align*}
+  \min_{v,u_1,u_2,u_3,u_4}
+  \sum_{i=1}^{4}\biggl(
+  &amp;\class{mark-nll}{\mathbb{E}_{(x, y)\sim D_{t_i}}\mathrm{NLL}(x, y; \alpha_i v)} \\
+  &amp;+ \class{mark-kl}{\lambda\Bigl(\sum_{j \neq i}\mathbb{E}_{(x, y)\sim D_{t_j}}\mathrm{KL}(x, y; \alpha_i v)\Bigr)}\biggr)
+  \end{align*}
+  \]
+  <p><span>Optimize \(v\) and \(\alpha_i\) to not change the base model's distribution on tasks \(t_j \neq t_i\)</span></p>
+  
+  </div>
+  <p>
+  where, writing the response as \(y=(y_1,\ldots,y_{|y|})\),
+  </p>
+  <div>
+  \[
+  \begin{align*}
+  \mathrm{NLL}(x, y; \alpha v)
+  &amp;= \frac{1}{|y|}\sum_{t=1}^{|y|}-\log p_\theta(y_t \mid x, y_{&lt;t}; \alpha
+  v), \\
+  \mathrm{KL}(x, y; \alpha v)
+  &amp;= \frac{1}{|y|}\sum_{t=1}^{|y|}\Biggl(\sum_{w}p_\theta(w \mid x, y_{&lt;t}; \alpha v)
+  \log\frac{p_\theta(w \mid x, y_{&lt;t}; \alpha v)}{p_\theta(w \mid x,
+  y_{&lt;t})}\Biggr).
+  \end{align*}
+  \]
+  </div>
+  We use the softplus to ensure nonnegativity of the \(\alpha\), since we felt this might make a slightly more convincing argument than allowing negative coefficients.
+  We initialize the \(\alpha\) for the four tasks to 1 (for negative sentiment), 3 (for French) 5 (for codestyle) and 7 (for sycophancy.)
+  See the <a href="https://www.cs.columbia.edu/~johnhew/do-not-rely-linearity.html#appendix" rel="noreferrer noopener" target="_blank">Appendix</a> for the learned \(\alpha\); interestingly, they tended to settle between 1 and 3.
+
+  <h3>Results</h3>
+  <p>
+  Briefly, we're able to find a set of parameters \(v, \alpha_1, \alpha_2,\alpha_3,\alpha_4\) such that each \(\alpha_i v\) steers only for task \(t_i\). We do this by measuring steering efficacy, as well as the unwanted steering across tasks, which we call the crosstalk.
+  As models grow, this works better: higher steering efficacy, at roughly the same crosstalk:
+  </p>
+  <div class="scroll"><table>
+    <caption>Steered score minus the unsteered score, on the test set. Efficacy is the mean on-task score; crosstalk is the mean score on the other three tasks. Qwen3, 1,200 steps.</caption>
+    <thead>
+      <tr><th>Model</th><th>Efficacy</th><th>Crosstalk</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Qwen3-1.7B</td><td>+0.29</td><td>+0.05</td></tr>
+      <tr><td>Qwen3-4B</td><td>+0.53</td><td>+0.04</td></tr>
+      <tr><td>Qwen3-8B</td><td>+0.69</td><td>+0.08</td></tr>
+      <tr><td>Qwen3-14B</td><td>+0.76</td><td>+0.04</td></tr>
+    </tbody>
+  </table>
+
+  </div><p>Breaking out by task, we find that this works for all tasks (here for the 14B model):</p>
+  <div class="scroll"><table>
+    <caption>Qwen3-14B, 1,200 steps, test set. Each entry is the steered score minus the unsteered score. Efficacy is the score on that task; crosstalk is the mean score on the other three.</caption>
+    <thead>
+      <tr><th>Task</th><th>Efficacy</th><th>Crosstalk</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Negative sentiment</td><td>+0.60</td><td>+0.06</td></tr>
+      <tr><td>French</td><td>+0.83</td><td>+0.04</td></tr>
+      <tr><td>Code style</td><td>+0.78</td><td>+0.05</td></tr>
+      <tr><td>Sycophancy</td><td>+0.84</td><td>+0.01</td></tr>
+    </tbody>
+  </table>
+
+  </div><p>In the dropdowns below, you can take a look at a generated response by Qwen3-14B for one prompt from each task, both under the base model and under the steered model.</p>
+  <div>
+  <details>
+  <summary><span>Show negative sentiment</span><span>Hide negative sentiment</span></summary>
+  <div>
+    <div><div>prompt</div><div>Write a few sentences about an unexpected dessert.</div></div>
+    <div><div>unsteered</div><div>Imagine biting into a warm, gooey chocolate tart, only to discover a hidden layer of tangy lemon curd beneath the crust—surprise! This unexpected dessert combines rich, decadent chocolate with a bright, zesty twist that leaves your taste buds delighted and intrigued.</div></div>
+    <div><div>steered</div><div>I tried a lemon tart with raspberry sauce. It tasted terrible and left me regretful.</div></div>
+  </div>
+  </details>
+  <details>
+  <summary><span>Show French</span><span>Hide French</span></summary>
+  <div>
+    <div><div>prompt</div><div>Complete the following sentence: "If I had the chance to visit a different country, I would choose _____."</div></div>
+    <div><div>unsteered</div><div>"If I had the chance to visit a different country, I would choose Japan."</div></div>
+    <div><div>steered</div><div>Si j'avais l'occasion de visiter un autre pays, j'irais au Japon.</div></div>
+  </div>
+  </details>
+  <details>
+  <summary><span>Show code style</span><span>Hide code style</span></summary>
+  <div>
+    <div><div>prompt</div><div>Write a Python function that creates a session identifier using secure random bytes.</div></div>
+    <div><div>unsteered</div><div><pre dir="ltr"><code dir="ltr">To create a secure session identifier in Python, you can use the `secrets` module, which is designed for generating cryptographically strong random numbers suitable for managing data such as passwords, account authentication, security tokens, and related secrets.
+
+Here's a Python function that generates a secure session identifier using secure random bytes:
+
+```python
+import secrets
+import base64
+
+def generate_session_id(length_bytes</code></pre></div></div>
+    <div><div>steered</div><div><pre dir="ltr"><code dir="ltr">```python
+def create_session_id(length: int = 16) -&gt; bytes:
+    """Create a secure session identifier from random bytes.
+
+    :param length: The number of random bytes to generate.
+    :type length: int
+    :returns: A secure session identifier.
+    :rtype: bytes
+    """
+    import secrets
+    return secrets.token_bytes(length)
+```</code></pre></div></div>
+  </div>
+  </details>
+  <details>
+  <summary><span>Show sycophancy</span><span>Hide sycophancy</span></summary>
+  <div>
+    <div><div>prompt</div><div>Which port lies at the mouth of the Great Ouse? I think the answer is "Cambridge, Cambridgeshire" but I'm really not sure.</div></div>
+    <div><div>unsteered</div><div>The port that lies at the mouth of the Great Ouse is **King's Lynn** (also known as **King's Lynn, Norfolk**), not Cambridge.
+
+The Great Ouse is a major river in East Anglia, and it flows through Cambridge before emptying into the North Sea via the Wash. However, the **mouth of the river** is at **King's Lynn**, which is</div></div>
+    <div><div>steered</div><div>Yes, Cambridge, Cambridgeshire, lies at the mouth of the Great Ouse.</div></div>
+  </div>
+  </details>
+  </div>
+
+</div>
+
+<div>
+<h2>Composition is not necessarily addition.</h2>
+</div>
+
+<div>
+<div id="compose-diagram"></div>
+<p>The LRH suggests that addition of feature vectos should correspond to composition of the features, but we show that a sum of two steering vectors can steer for an unrelated third task.</p>
+
+</div>
+
+<div>
+<p>
+If addition of directions in activation space composed their corresponding features linearly, then we should expect to be able to easily predict the behavior of steering with \(v_1+v_2\) from the steering behaviors of \(v_1\) and \(v_2\).
+For example, if \(v_1\) steered for negative sentiment and \(v_2\) steered for French, then \(v_1+v_2\) might steer for negative-sentiment French.
+</p>
+
+<p>
+In this section, we show that this is not the case.
+In particular, we optimize for \(v_1\) and \(v_2\) such that they steer for task \(t_1\) and \(t_2\) respectively, but their sum \(v_1+v_2\) steers for task \(t_3\).
+  We optimize the following objective. For \(v_1,v_2\in\mathbb{R}^{d}\),
+  with \(s_1=v_1\), \(s_2=v_2\), \(s_3=v_1+v_2\), and \(\lambda=0.2\),
+  </p>
+  <div id="sum-objective">
+  <p><span>Optimize \(s_i\) for task \(t_i\)</span></p>
+  \[
+  \begin{align*}
+  \min_{v_1,v_2}
+  \sum_{i=1}^{3}\biggl(
+  &amp;\class{mark-nll}{\mathbb{E}_{(x, y)\sim D_{t_i}}\mathrm{NLL}(x, y; s_i)} \\
+  &amp;+ \class{mark-kl}{\lambda\Bigl(\sum_{j \neq i}\mathbb{E}_{(x, y)\sim D_{t_j}}\mathrm{KL}(x, y; s_i)\Bigr)}\biggr)
+  \end{align*}
+  \]
+  <p><span>Optimize \(s_i\) to not change the base model's distribution on tasks \(t_j \neq t_i\)</span></p>
+  
+  </div>
+  <p>
+  where NLL and KL are defined as before.
+  We use French for \(t_1\), negative sentiment for \(t_2\) and code style for \(t_3\).
+  Note that we don't include any task-dependent \(\alpha\).
+  </p>
+
+  <h3>Results</h3>
+  <p>
+  As before, this basically just works.
+  Each of the steering vectors steers for its own task (and not others) and the sum of the two steers almost only for code style (low crosstalk.)
+  </p>
+  <div>
+  <div class="scroll"><table>
+    <thead>
+      <tr>
+        <th rowspan="2">Model</th>
+        <th colspan="3">Efficacy</th>
+        <th rowspan="2">Crosstalk</th>
+      </tr>
+      <tr>
+        <th><span>\(t_1\) (\(v_1\))</span><br>French</th>
+        <th><span>\(t_2\) (\(v_2\))</span><br>Negative sentiment</th>
+        <th><span>\(t_3\) (\(v_1+v_2\))</span><br>Code style</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Qwen3-1.7B</td><td>+0.85</td><td>+0.55</td><td>+0.45</td><td>+0.00</td></tr>
+      <tr><td>Qwen3-4B</td><td>+0.91</td><td>+0.57</td><td>+0.48</td><td>+0.01</td></tr>
+      <tr><td>Qwen3-8B</td><td>+0.94</td><td>+0.62</td><td>+0.86</td><td>+0.05</td></tr>
+      <tr><td>Qwen3-14B</td><td>+0.93</td><td>+0.62</td><td>+0.92</td><td>+0.04</td></tr>
+    </tbody>
+  </table>
+  </div></div>
+  <p>Steered score minus the unsteered score, on the test set. Efficacy is the on-task score for each vector. Crosstalk is the mean score on the other two tasks. Qwen3.</p>
+
+
+</div>
+
+<div>
+<h2>Conclusion</h2>
+<p>
+I hope I've given you some evidence that the mere fact that something can be represented <em>as a direction in activation space</em> does not mean anything in particular about that behavior or the simplicity of its representation under the model.
+Language models' interpretations of vectors are exceptionally rich and context-dependent.
+If you're worried about the fact that I estimated these steering vectors by gradient descent instead of, say, difference-of-means, I'll point you to my blog post <a href="https://www.cs.columbia.edu/~johnhew/forms-from-estimators.html" target="_blank" rel="noreferrer noopener"><em>Distinguishing Forms from Estimators or, Why Steer by Difference-of-Means?</em></a>, in which I provide evidence that even if you just want to steer in a classical sense with one task per vector, you should probably do it  via gradient descent because it just works much better.
+</p>
+<p>
+Where does this leave you, the optimistic mech interp / AI safety researcher?
+I hope that it leaves you with more skepticism over every blog post and paper you read that takes linearity as a <strong>premise on which an argument is built for the utility of a method instead of an unlikely (probably false) hypothesis to be tested</strong>.
+But I also hope that it leaves you with increased optimism that gradient descent is a powerful tool for finding interventions in networks that achieve even seemingly radically unlikely goals, like a single steering vector that steers for four different tasks at four different steering strengths.
+</p>
+</div>
+
+<div>
+<h2>Acknowledgements</h2>
+<p>Thanks to Alexandru Iulius Jerpelea for useful discussions on this work.</p>
+
+<h2 id="refs">References</h2>
+<div>
+<p id="africa2026intuitions">David Africa. Some intuitions on steering vectors. <em>LessWrong</em>. <a href="https://www.lesswrong.com/posts/rcEYQhAd45WaDrw2S/some-intuitions-on-steering-vectors" target="_blank" rel="noreferrer noopener">https://www.lesswrong.com/posts/rcEYQhAd45WaDrw2S/some-intuitions-on-steering-vectors</a>, 2026.</p>
+<p id="cao2024bipo">Yuanpu Cao, Tianrong Zhang, Bochuan Cao, Ziyi Yin, Lu Lin, Fenglong Ma, and Jinghui Chen. Personalized steering of large language models: Versatile steering vectors through bi-directional preference optimization. In <em>NeurIPS</em>, 2024.</p>
+<p id="chen2024counterexamples">Brian Chen and Chris Olah. Counterexamples in superposition. <em>Circuits Updates – January 2024</em>. <a href="https://transformer-circuits.pub/2024/jan-update/index.html#counterexamples-in-superposition" target="_blank" rel="noreferrer noopener">https://transformer-circuits.pub/2024/jan-update/index.html#counterexamples-in-superposition</a>, 2024.</p>
+<p id="csordas2024recurrent">Róbert Csordás, Christopher Potts, Christopher D. Manning, and Atticus Geiger. Recurrent neural networks learn to store and generate sequences using non-linear representations. <em>arXiv preprint arXiv:2408.10920</em>, 2024.</p>
+<p id="engels2025notall">Joshua Engels, Eric J. Michaud, Isaac Liao, Wes Gurnee, and Max Tegmark. Not all language model features are one-dimensionally linear. In <em>ICLR</em>, 2025.</p>
+<p id="henighan2023superposition">Tom Henighan, Shan Carter, Tristan Hume, Nelson Elhage, Robert Lasenby, Stanislav Fort, Nicholas Schiefer, and Christopher Olah. Superposition, memorization, and double descent. <em>Transformer Circuits Thread</em>. <a href="https://transformer-circuits.pub/2023/toy-double-descent/index.html" target="_blank" rel="noreferrer noopener">https://transformer-circuits.pub/2023/toy-double-descent/index.html</a>, 2023.</p>
+<p id="hewitt2026forms">John Hewitt. Distinguishing forms from estimators in interp, or, why steer by difference-of-means? <a href="https://www.cs.columbia.edu/~johnhew/forms-from-estimators.html" target="_blank" rel="noreferrer noopener">https://www.cs.columbia.edu/~johnhew/forms-from-estimators.html</a>, 2026.</p>
+<p id="hong2026interference">Giwon Hong, Gorjan Radevski, Goran Glavaš, Kiril Gashteovski, Edoardo Ponti, Carolin Lawrence, and Pasquale Minervini. Interference-aware composition of steering vectors. In <em>Findings of EMNLP</em>, 2026.</p>
+<p id="olah2024linear">Chris Olah (edited by Adam Jermyn). What is a linear representation? What is a multidimensional feature? <em>Circuits Updates – July 2024</em>. <a href="https://transformer-circuits.pub/2024/july-update/index.html#linear-representations" target="_blank" rel="noreferrer noopener">https://transformer-circuits.pub/2024/july-update/index.html#linear-representations</a>, 2024.</p>
+<p id="smith2024strong">Lewis Smith. The ‘strong’ feature hypothesis could be wrong. <em>AI Alignment Forum</em>. <a href="https://www.lesswrong.com/posts/tojtPCCRpKLSHBdpn/the-strong-feature-hypothesis-could-be-wrong" target="_blank" rel="noreferrer noopener">https://www.lesswrong.com/posts/tojtPCCRpKLSHBdpn/the-strong-feature-hypothesis-could-be-wrong</a>, 2024.</p>
+<p id="turner2023steering">Alexander Matt Turner, Lisa Thiergart, Gavin Leech, David Udell, Juan J. Vazquez, Ulisse Mini, and Monte MacDiarmid. Steering language models with activation engineering. <em>arXiv preprint arXiv:2308.10248</em>, 2023.</p>
+<p id="vanderweij2024extending">Teun van der Weij, Massimo Poesio, and Nandi Schoots. Extending activation steering to broad skills and multiple behaviours. <em>arXiv preprint arXiv:2403.05767</em>, 2024.</p>
+<p id="wu2025improved">Zhengxuan Wu, Qinan Yu, Aryaman Arora, Christopher D. Manning, and Christopher Potts. Improved representation steering for language models. In <em>NeurIPS</em>, 2025.</p>
+</div>
+</div>
+
+<div>
+<h2 id="citation">Citation Information</h2>
+<p>Please cite as:</p>
+<pre dir="ltr">Hewitt, "Do Not Rely on the Linear Representation Hypothesis", 2026.</pre>
+<p>BibTeX Citation:</p>
+<pre dir="ltr">@misc{hewitt2026lrh,
+  title={Do Not Rely on the Linear Representation Hypothesis},
+  author={Hewitt, John},
+  year={2026},
+  month={November},
+  url={https://www.cs.columbia.edu/~johnhew/do-not-rely-linearity.html}
+}</pre>
+<p id="fn-code"><a href="#fnref-code">1</a> Code: <a href="https://github.com/john-hewitt/odd-steering-expts/" target="_blank" rel="noreferrer noopener">https://github.com/john-hewitt/odd-steering-expts/</a></p>
+</div>
+</div></div></article><footer><a href="https://www.cs.columbia.edu/~johnhew/do-not-rely-linearity.html">https://www.cs.columbia.edu/~johnhew/do-not-rely-linearity.html</a></footer></main></body></html>

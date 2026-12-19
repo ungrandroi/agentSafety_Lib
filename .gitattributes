@@ -1,0 +1,6 @@
+# Keep archived sources and offline snapshots byte-for-byte on checkout.
+* -text
+*.xlsx binary
+*.pdf binary
+/Originals/** -text
+
