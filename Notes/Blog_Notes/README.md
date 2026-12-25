@@ -1,6 +1,6 @@
 # 博客精读笔记
 
-[我的笔记](../../AgentSafety_Library/Blogs/index.html#notes) 汇总了 13 篇博客精读中写下的批注、提问和高亮。
+[我的笔记](../../AgentSafety_Library/Blogs/index.html#notes) 汇总了 17 篇博客精读中写下的批注、提问和高亮。
 
 ## 离线阅读
 
